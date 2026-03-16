@@ -25,9 +25,10 @@ import {
 
 interface HeaderProps {
   sidebarCollapsed: boolean
+  breadcrumb?: { label: string; href?: string }[]
 }
 
-export function Header({ sidebarCollapsed }: HeaderProps) {
+export function Header({ sidebarCollapsed, breadcrumb = [{ label: "Dashboard" }, { label: "Visão Geral" }] }: HeaderProps) {
   const [darkMode, setDarkMode] = useState(false)
 
   const toggleDarkMode = () => {
@@ -44,9 +45,14 @@ export function Header({ sidebarCollapsed }: HeaderProps) {
     >
       {/* Breadcrumb */}
       <div className="ml-12 flex items-center gap-2 text-sm lg:ml-0">
-        <span className="text-muted-foreground">Dashboard</span>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-        <span className="font-medium text-foreground">Visão Geral</span>
+        {breadcrumb.map((item, index) => (
+          <div key={index} className="flex items-center gap-2">
+            {index > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+            <span className={index === breadcrumb.length - 1 ? "font-medium text-foreground" : "text-muted-foreground"}>
+              {item.label}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Search */}
