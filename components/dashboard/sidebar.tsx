@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,15 +21,14 @@ interface NavItem {
   label: string
   icon: React.ElementType
   href: string
-  active?: boolean
 }
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "#", active: true },
-  { label: "Usuários", icon: Users, href: "#" },
-  { label: "Acessos", icon: Key, href: "#" },
-  { label: "Relatórios", icon: BarChart3, href: "#" },
-  { label: "Configurações", icon: Settings, href: "#" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { label: "Usuários", icon: Users, href: "/usuarios" },
+  { label: "Acessos", icon: Key, href: "/acessos" },
+  { label: "Relatórios", icon: BarChart3, href: "/relatorios" },
+  { label: "Configurações", icon: Settings, href: "/configuracoes" },
 ]
 
 interface SidebarProps {
@@ -39,6 +39,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileToggle }: SidebarProps) {
+  const pathname = usePathname()
+
   return (
     <>
       {/* Mobile overlay */}
@@ -86,22 +88,26 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileToggle }: Sid
 
           {/* Navigation */}
           <nav className="flex-1 space-y-1 p-4">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all",
-                  collapsed && "justify-center px-3",
-                  item.active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                )}
-              >
-                <item.icon className={cn("h-5 w-5", collapsed && "h-6 w-6")} />
-                {!collapsed && <span>{item.label}</span>}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const isActive = pathname === item.href
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => onMobileToggle()}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all",
+                    collapsed && "justify-center px-3",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                  )}
+                >
+                  <item.icon className={cn("h-5 w-5", collapsed && "h-6 w-6")} />
+                  {!collapsed && <span>{item.label}</span>}
+                </Link>
+              )
+            })}
           </nav>
 
           {/* Collapse button (desktop only) */}
